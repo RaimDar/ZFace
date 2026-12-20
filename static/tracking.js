@@ -10,7 +10,7 @@
     }else if(r.block_height!==null||r.confirmations!==(r.status==='not_found'?null:0))throw Error('Некорректный статус Testnet.');
     return r;
   }
-  const date=s=>new Date(s).toLocaleString('ru-RU');
+  const date=s=>new Date(s).toLocaleString(root.ZFaceI18n?.locale()||'ru-RU');
   function create({document,window,api,isActive}){
     const $=id=>document.getElementById(id);
     let epoch=0,busy=false,listEpoch=0,current=null;
@@ -66,7 +66,7 @@
     $('checkTrack').onclick=check;
     $('copyTrack').onclick=async()=>{const t=epoch;if(!current||!active(t))return;try{await window.navigator.clipboard.writeText(current.txid);if(active(t))message('TXID скопирован.','ok');}catch(e){if(active(t))message('Скопируйте TXID вручную.','error');}};
     $('clearTrackHistory').onclick=async()=>{
-      if(!isActive()||busy||!window.confirm('Удалить все сохранённые проверки с этого компьютера?'))return;
+      if(!isActive()||busy||!(window.ZFaceI18n?message=>window.confirm(window.ZFaceI18n.translate(message)):message=>window.confirm(message))('Удалить все сохранённые проверки с этого компьютера?'))return;
       const t=epoch;busy=true;controls();try{await api('/api/testnet/tracking/clear',{});if(active(t)){await history();message('Локальная история очищена.','ok');}}catch(e){if(active(t))message(e.message,'error');}finally{if(active(t)){busy=false;controls();}}
     };
     $('trackingSection').addEventListener('toggle',()=>{if($('trackingSection').open&&isActive())history();});

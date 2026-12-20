@@ -156,7 +156,7 @@
       const t=epoch,authorized=plan,signed=proved;busy=true;controls();
       try{
         await walletGuard(authorized.account,t);
-        if(!window.confirm('Отправить подписанную транзакцию только в Testnet? '+window.ZFaceTestnet.fmt(authorized.amount)+'; комиссия '+window.ZFaceTestnet.fmt(authorized.fee)))return;
+        if(!(window.ZFaceI18n?message=>window.confirm(window.ZFaceI18n.translate(message)):message=>window.confirm(message))('Отправить подписанную транзакцию только в Testnet? '+window.ZFaceTestnet.fmt(authorized.amount)+'; комиссия '+window.ZFaceTestnet.fmt(authorized.fee)))return;
         await walletGuard(authorized.account,t);
         if(!valid(t)||plan!==authorized)return;
         say('Отправка в подтверждённую тестовую сеть…');

@@ -2,7 +2,7 @@
 
 ## 1. Freeze and verify the MVP
 - [ ] Back up the user's existing private ZFace files away from the source archive.
-- [ ] Install v0.6 over the existing code without replacing runtime data or the tested extension.
+- [ ] Install v0.6.1 over the existing code without replacing runtime data or the tested extension.
 - [ ] Log in with the existing .key and face; log out and check that sensitive UI is hidden.
 - [ ] Check the previously accepted Testnet TXID. Record the result, including whether it is still pending, not found, or confirmed. A network error is not proof of a failed broadcast.
 - [ ] Opt into local status history, restart, log in, and verify the saved snapshot. Clear it if desired.
@@ -18,7 +18,7 @@
 - [ ] Add a demo link and sanitized screenshots after recording. Include an actual Testnet TXID only if you intend to publish that test address/activity relationship; never publish Mainnet wallet data.
 
 ## 3. Record and submit
-- [ ] Record the English demo using DEMO_SCRIPT.md; show only genuine statuses.
+- [ ] Select EN using the language switch, then record the English demo using DEMO_SCRIPT.md; show only genuine statuses.
 - [ ] Capture the working UI and optional test report. Blur non-demo wallet details and personal information.
 - [ ] In the event submission form, provide the GitHub repository, video link and concise description as requested by the actual rules.
 - [ ] Verify both links open in a logged-out/incognito window before submission.

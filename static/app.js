@@ -65,7 +65,7 @@ async function refreshAudit(){
  $('auditRows').textContent='Загрузка…';
  try{
   const d=await api('/api/audit');if(rev!==auditRevision||$('dashboard').hidden)return;
-  $('auditRows').textContent=d.events.length?d.events.map(e=>new Date(e.timestamp).toLocaleString('ru-RU')+' · '+(auditLabels[e.action]||'Событие')).join('\n'):'Нет событий.';
+  $('auditRows').textContent=d.events.length?d.events.map(e=>new Date(e.timestamp).toLocaleString(window.ZFaceI18n?.locale()||'ru-RU')+' · '+(auditLabels[e.action]||'Событие')).join('\n'):'Нет событий.';
  }catch(e){if(rev===auditRevision&&!$('dashboard').hidden)$('auditRows').textContent='Не удалось получить журнал.';}
 }
 $('refreshAudit').onclick=refreshAudit;

@@ -1,6 +1,6 @@
 # ZFace — 2–3 minute demo video
 
-Record at 1080p in a separate Testnet browser profile. Use your own face, a disposable test wallet, and no real funds. The interface is currently Russian; use English voiceover and optional English subtitles to clarify buttons. Do not expose the .key contents, seeds, private keys, personal Mainnet addresses, browser notifications or config files.
+Record at 1080p in a separate Testnet browser profile. Use your own face, a disposable test wallet, and no real funds. Select EN in the ZFace header before recording. Use English narration or subtitles. The separate Zillions extension retains its own language. Do not expose the .key contents, seeds, private keys, personal Mainnet addresses, browser notifications or config files.
 
 | Time | Screen action | English narration |
 | --- | --- | --- |

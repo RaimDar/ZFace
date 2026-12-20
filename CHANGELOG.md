@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.1 — English / Russian interface
+
+- Add an EN/RU language selector on every screen, with English as the default and a saved browser-local preference.
+- Translate ZFace interface text, application messages and confirmation prompts without changing wallet or authentication logic.
+- Switch without reloading, new network requests or modifying wallet data. Native file dialogs and external extension UI retain their own language.
+- Validation: 28 Python and 25 JavaScript tests passed, including both official WASM tests; an additional simulated-server DOM smoke test passed.
+
 ## v0.6 — MVP
 
 - Add explicit Testnet TXID lookup with block height, confirmation count and pending, fork or not-found states.

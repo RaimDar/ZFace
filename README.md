@@ -16,10 +16,11 @@ A single stolen credential should not be enough to open a private financial dash
 
 ZFace does not replace a Zcash wallet. Zillions Keychain manages wallet keys and signs transactions in its own approval window.
 
-## What works in v0.6
+## What works in v0.6.1
 
 | Capability | Scope |
 | --- | --- |
+| Language | English (default) and Russian, switch instantly; preference persists on this browser |
 | Enrollment and login | One local owner; possession of a random credential plus face matching and a head-turn challenge |
 | Zillions Keychain integration | Explicit connection and local account binding; Mainnet and Testnet bindings are separate |
 | Read-only balance and history | Experimental Mainnet scan of supported shielded pools and one transparent address; consent required |
@@ -60,7 +61,7 @@ flowchart LR
 1. [Download the source ZIP](https://github.com/RaimDar/ZFace/archive/refs/heads/main.zip) and extract it, or clone this repository. Install Python from [python.org](https://www.python.org/downloads/).
 2. Run `start_windows.bat`. It creates the virtual environment, installs dependencies and downloads two hash-verified ONNX models.
 3. Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in the browser; grant camera access.
-4. Register your own face, download the .key file, sign out, and log in with your key plus the requested head turns. Keep the key private. The current UI is Russian.
+4. Register your own face, download the .key file, sign out, and log in with your key plus the requested head turns. Keep the key private. English is the default; choose RU or EN in the header at any time. Only this language preference is stored in browser local storage. Native file dialogs and the Zillions extension use their own language.
 
 Manual setup (macOS/Linux; Python 3.11/3.12):
 
@@ -73,11 +74,11 @@ python3 -m venv .venv
 
 Windows manual setup: use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` in place of the virtual-environment Python above.
 
-**Upgrading from v0.5.1:** stop ZFace; copy the new source files over the old project. Keep data/, models/, .venv/, static/zcore/ and your private key file. Start again, then hard-refresh the page. The existing enrollment is preserved.
+**Upgrading from v0.5.1 or v0.6:** stop ZFace; copy the new source files over the old project. Keep data/, models/, .venv/, static/zcore/ and your private key file. Start again, then hard-refresh the page. The existing enrollment is preserved.
 
 ### Connect a wallet
 
-Install Zillions Keychain 0.19.0 in the same browser. Log into ZFace, click **Подключить Zillions** (Connect Zillions), approve the local origin inside the extension, then explicitly bind the selected account. If you switch accounts or lock the extension, the panel hides the previous account's information. Mainnet is read-only in ZFace.
+Install Zillions Keychain 0.19.0 in the same browser. Log into ZFace, click **Connect Zillions**, approve the local origin inside the extension, then explicitly bind the selected account. If you switch accounts or lock the extension, the panel hides the previous account's information. Mainnet is read-only in ZFace.
 
 ### Try a real Testnet transaction
 
@@ -87,8 +88,8 @@ Use a separate Chromium profile and a **separate, disposable Testnet wallet**. N
 2. Load a separate Testnet build of Zillions Keychain 0.19.0 with its offscreen signing page present; see [Testnet setup notes](docs/TESTNET.md). A prebuilt extension is not included in this repository.
 3. In ZFace, connect and bind the Testnet account. Open the payment section and select the real tZEC sending mode. Enter a different valid transparent Testnet recipient and a test amount. Review the plan, including fees and change.
 4. Re-enter your .key, complete the face challenge and approve signing **inside Zillions**. This does not yet broadcast.
-5. Confirm the separate **Отправить в Testnet** (Send to Testnet) action. Copy the TXID from the response. Do not send again merely because an RPC response is uncertain.
-6. Open **Статус транзакции · Testnet** (Transaction status). Paste your TXID (filled automatically after an attempted broadcast), consent to the lookup, and click **Проверить подтверждения** (Check confirmations). Optionally save the result locally. A new lookup is needed for updated confirmations.
+5. Confirm the separate **Broadcast to Testnet** action. Copy the TXID from the response. Do not send again merely because an RPC response is uncertain.
+6. Open **Transaction status · Testnet**. Paste your TXID (filled automatically after an attempted broadcast), consent to the lookup, and click **Check confirmations**. Optionally save the result locally. A new lookup is needed for updated confirmations.
 
 The tracker reports a snapshot from one Testnet service, not independent chain verification. Not-found is distinct from a network error and does not prove that a transaction was never sent.
 
@@ -103,7 +104,7 @@ node --test tests/*.cjs
 
 Node.js is needed only for the JavaScript tests. To enable the two real-WASM offline tests, install the planner with `python setup_zcore.py`, then set ZFACE_ZCORE_TEST_DIR to the **absolute path** of static/zcore before running the Node command. The fixtures are synthetic and do not broadcast transactions.
 
-For v0.6: **28 Python tests and 21 JavaScript tests passed** in the development environment, including the two official WASM tests. These cover synthetic auth attempts, session expiration, account binding, balance/history parsing, QR round-trips, transaction plan validation, NU8 expiry, status parsing, explicit lookup consent and local history. They do not establish biometric accuracy or live-network reliability.
+For v0.6.1: **28 Python tests and 25 JavaScript tests passed** in the development environment, including the two official WASM tests. These cover synthetic auth attempts, session expiration, account binding, balance/history parsing, QR round-trips, transaction plan validation, NU8 expiry, status parsing, explicit lookup consent, local history and EN/RU localization. A DOM smoke test also covered switching languages without new network requests, including after a simulated TXID response and logout. They do not establish biometric accuracy or live-network reliability.
 
 ## Security and next steps
 

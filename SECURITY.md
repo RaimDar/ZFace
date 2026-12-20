@@ -18,6 +18,7 @@ ZFace is an experimental access layer for its own locally running interface, not
 | --- | --- |
 | Camera frames | Local browser → loopback backend; not intentionally persisted as photos |
 | Face vector | Encrypted local SQLite record |
+| Language preference | Browser local storage contains only the EN/RU setting |
 | Credential | Owner's downloaded .key file; digest in local SQLite |
 | Account details | Browser and extension; local binding stores a fingerprint |
 | Balance/history reads | With consent: Mainnet ChainSafe lightwalletd sees the queried transparent address, Heliax sees scan requests and found-note nullifiers; both can see IP and timing. Balance/history results are not written to disk by ZFace |
