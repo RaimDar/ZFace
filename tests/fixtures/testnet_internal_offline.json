@@ -1,0 +1,70 @@
+{
+  "source": "tmEEr8XvEVPAcJHSpmBoMthe87L2zAzQPPA",
+  "external_index": 0,
+  "candidates": [
+    {
+      "address": "tmPPjTHCBStaZ2p6jAhSjL1sBUVhCHpULkc",
+      "index": 0
+    },
+    {
+      "address": "tmDCTBE8XK34HQTTrbY5xNJhHh6ECHsia6F",
+      "index": 1
+    },
+    {
+      "address": "tmY5dgLfiPgbGQdnrZDQnRCHcS5kArZzAUC",
+      "index": 2
+    },
+    {
+      "address": "tmB3xZrZ3soJYapVJZqmoNzxDL2cmupu4Fz",
+      "index": 3
+    },
+    {
+      "address": "tmErNHFmMP6XgHxksAeZXGejPL8abSYG71h",
+      "index": 4
+    },
+    {
+      "address": "tmBXKZJWAh86L3sVKc2m8zs3oNzEjq3VtwG",
+      "index": 5
+    },
+    {
+      "address": "tmGUsqJE2mThnfyti8QdxwwgMKZSndhv112",
+      "index": 6
+    },
+    {
+      "address": "tmZ2fgCkZLABfULZM75KWGJKCRxQdFxrfM6",
+      "index": 7
+    },
+    {
+      "address": "tmWWQaVUR4TVDWpB1KsRyaBXNpfHz8bAqSw",
+      "index": 8
+    },
+    {
+      "address": "tmGdUojHFcHCQsNYH1JwFe97A91iSwFmB5F",
+      "index": 9
+    }
+  ],
+  "snapshot": {
+    "tip": 4800000,
+    "utxos": [
+      {
+        "txid": "abababababababababababababababababababababababababababababababab",
+        "index": 0,
+        "value": 1000000,
+        "address": "tmPPjTHCBStaZ2p6jAhSjL1sBUVhCHpULkc",
+        "height": 4799990,
+        "scope": "internal",
+        "address_index": 0
+      }
+    ],
+    "change": {
+      "index": 1,
+      "address": "tmDCTBE8XK34HQTTrbY5xNJhHh6ECHsia6F"
+    }
+  },
+  "recipient": "tmDy5xZ7MMDeYxs9Mqy34wWQbyHoJrfMcGa",
+  "amount": 500000,
+  "fee": 10000,
+  "raw": "BQAAgAonpyaSMOFCAAAAAHk+SQABq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6sAAAAAa0gwRQIhAI/10NaEUwr0pSnyz0n9GNo2BEtR0DP5q8SUbJ3hWHg8AiAr60sGJb2H56cbaF6ynrH0YV+I4twjJtpRTFCXjjY0XwEhAtRZoppDYjgBH1nRqtSBz9W5iUYL1HXNGdRrsGkveL1I/////wIgoQcAAAAAABl2qRQuqej6Vzv+csrjLvhRHC1gCnpZJoisEHoHAAAAAAAZdqkUJjjncvOTruX3yDZYErHCc6DtbBmIrAAAAA==",
+  "txid": "4aa6d7fb437002008ca9a6ae9783aab0bd261e6934585cf2a2782f33584cc45e",
+  "expiry": 4800121
+}

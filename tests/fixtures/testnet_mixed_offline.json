@@ -1,0 +1,79 @@
+{
+  "source": "tmEEr8XvEVPAcJHSpmBoMthe87L2zAzQPPA",
+  "external_index": 0,
+  "candidates": [
+    {
+      "address": "tmPPjTHCBStaZ2p6jAhSjL1sBUVhCHpULkc",
+      "index": 0
+    },
+    {
+      "address": "tmDCTBE8XK34HQTTrbY5xNJhHh6ECHsia6F",
+      "index": 1
+    },
+    {
+      "address": "tmY5dgLfiPgbGQdnrZDQnRCHcS5kArZzAUC",
+      "index": 2
+    },
+    {
+      "address": "tmB3xZrZ3soJYapVJZqmoNzxDL2cmupu4Fz",
+      "index": 3
+    },
+    {
+      "address": "tmErNHFmMP6XgHxksAeZXGejPL8abSYG71h",
+      "index": 4
+    },
+    {
+      "address": "tmBXKZJWAh86L3sVKc2m8zs3oNzEjq3VtwG",
+      "index": 5
+    },
+    {
+      "address": "tmGUsqJE2mThnfyti8QdxwwgMKZSndhv112",
+      "index": 6
+    },
+    {
+      "address": "tmZ2fgCkZLABfULZM75KWGJKCRxQdFxrfM6",
+      "index": 7
+    },
+    {
+      "address": "tmWWQaVUR4TVDWpB1KsRyaBXNpfHz8bAqSw",
+      "index": 8
+    },
+    {
+      "address": "tmGdUojHFcHCQsNYH1JwFe97A91iSwFmB5F",
+      "index": 9
+    }
+  ],
+  "snapshot": {
+    "tip": 4800000,
+    "utxos": [
+      {
+        "txid": "abababababababababababababababababababababababababababababababab",
+        "index": 0,
+        "value": 300000,
+        "address": "tmEEr8XvEVPAcJHSpmBoMthe87L2zAzQPPA",
+        "height": 4799990,
+        "scope": "external",
+        "address_index": 0
+      },
+      {
+        "txid": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "index": 0,
+        "value": 300000,
+        "address": "tmPPjTHCBStaZ2p6jAhSjL1sBUVhCHpULkc",
+        "height": 4799990,
+        "scope": "internal",
+        "address_index": 0
+      }
+    ],
+    "change": {
+      "index": 1,
+      "address": "tmDCTBE8XK34HQTTrbY5xNJhHh6ECHsia6F"
+    }
+  },
+  "recipient": "tmDy5xZ7MMDeYxs9Mqy34wWQbyHoJrfMcGa",
+  "amount": 500000,
+  "fee": 10000,
+  "raw": "BQAAgAonpyaSMOFCAAAAAHk+SQACq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urq6sAAAAAakcwRAIgaWxUTxHTeHIBRkHxasd59eMBuJi5IF+XvF8KBJGcIugCIA0tlT+9kXBnP7D4mC+o0ejxZNB9CDvJemzKzdL8fFeBASECefTcBjCBZdCBJBsFLeAY/EUC/VUrrZFJI98TzUUd4Q3/////zc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc0AAAAAakcwRAIgTJHU3xM3tg+hhKgMCgEdmwe5qo/RGhmY7RxWMnSP7FACIBIoouF+7+TGHl0qx1z1SDQMMnMrKq7OgAM8Lk/I1sDrASEC1FmimkNiOAEfWdGq1IHP1bmJRgvUdc0Z1GuwaS94vUj/////AiChBwAAAAAAGXapFC6p6PpXO/5yyuMu+FEcLWAKelkmiKyQXwEAAAAAABl2qRQmOOdy85Ou5ffINlgSscJzoO1sGYisAAAA",
+  "txid": "c6ab87b26ffa45f76fd992e764d22a116942b84325790212556f0e565d683bec",
+  "expiry": 4800121
+}

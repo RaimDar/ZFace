@@ -16,7 +16,7 @@ A single stolen credential should not be enough to open a private financial dash
 
 ZFace does not replace a Zcash wallet. Zillions Keychain manages wallet keys and signs transactions in its own approval window.
 
-## What works in v0.6.1
+## What works in v0.6.2
 
 | Capability | Scope |
 | --- | --- |
@@ -74,7 +74,7 @@ python3 -m venv .venv
 
 Windows manual setup: use `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe` in place of the virtual-environment Python above.
 
-**Upgrading from v0.5.1 or v0.6:** stop ZFace; copy the new source files over the old project. Keep data/, models/, .venv/, static/zcore/ and your private key file. Start again, then hard-refresh the page. The existing enrollment is preserved.
+**Upgrading from v0.5.1, v0.6 or v0.6.1:** stop ZFace; copy the new source files over the old project. Keep data/, models/, .venv/, static/zcore/ and your private key file. Start again, then hard-refresh the page. The existing enrollment is preserved.
 
 ### Connect a wallet
 
@@ -82,11 +82,11 @@ Install Zillions Keychain 0.19.0 in the same browser. Log into ZFace, click **Co
 
 ### Try a real Testnet transaction
 
-Use a separate Chromium profile and a **separate, disposable Testnet wallet**. Never import a real wallet seed or replace your Mainnet extension. Obtain confirmed tZEC UTXOs on the displayed transparent Testnet address. The test coins have no monetary value.
+Use a separate Chromium profile and a **separate, disposable Testnet wallet**. Never import a real wallet seed or replace your Mainnet extension. Obtain confirmed transparent tZEC. ZFace scans the displayed external address and internal change indices 0–9 of the connected Testnet account; confirmed change from a previous transparent payment can be reused. Other external addresses, internal indices beyond 9, unconfirmed outputs and shielded funds are not supported. The test coins have no monetary value.
 
 1. Run start_windows.bat once, stop the server, and run setup_testnet.bat to install the hash-verified official planner. Restart ZFace.
 2. Load a separate Testnet build of Zillions Keychain 0.19.0 with its offscreen signing page present; see [Testnet setup notes](docs/TESTNET.md). A prebuilt extension is not included in this repository.
-3. In ZFace, connect and bind the Testnet account. Open the payment section and select the real tZEC sending mode. Enter a different valid transparent Testnet recipient and a test amount. Review the plan, including fees and change.
+3. In ZFace, connect and bind the Testnet account. Open the payment section and select the real tZEC sending mode. Enter a different valid transparent Testnet recipient and a test amount. Consent to the address lookup (the Testnet node can correlate addresses and IP), then review the available UTXO balance, recipient, fee and change. If a previous broadcast was uncertain, check its TXID before preparing another payment.
 4. Re-enter your .key, complete the face challenge and approve signing **inside Zillions**. This does not yet broadcast.
 5. Confirm the separate **Broadcast to Testnet** action. Copy the TXID from the response. Do not send again merely because an RPC response is uncertain.
 6. Open **Transaction status · Testnet**. Paste your TXID (filled automatically after an attempted broadcast), consent to the lookup, and click **Check confirmations**. Optionally save the result locally. A new lookup is needed for updated confirmations.
@@ -102,9 +102,9 @@ python -m unittest discover -s tests -v
 node --test tests/*.cjs
 ```
 
-Node.js is needed only for the JavaScript tests. To enable the two real-WASM offline tests, install the planner with `python setup_zcore.py`, then set ZFACE_ZCORE_TEST_DIR to the **absolute path** of static/zcore before running the Node command. The fixtures are synthetic and do not broadcast transactions.
+Node.js is needed only for the JavaScript tests. To enable the three real-WASM offline tests, install the planner with `python setup_zcore.py`, then set ZFACE_ZCORE_TEST_DIR to the **absolute path** of static/zcore before running the Node command. The fixtures are synthetic and do not broadcast transactions.
 
-For v0.6.1: **28 Python tests and 25 JavaScript tests passed** in the development environment, including the two official WASM tests. These cover synthetic auth attempts, session expiration, account binding, balance/history parsing, QR round-trips, transaction plan validation, NU8 expiry, status parsing, explicit lookup consent, local history and EN/RU localization. A DOM smoke test also covered switching languages without new network requests, including after a simulated TXID response and logout. They do not establish biometric accuracy or live-network reliability.
+For v0.6.2: **33 Python tests and 28 JavaScript tests passed**, including three official WASM tests. The new tests use fictional outpoints and synthetic seed material to sign/prove internal-only and mixed external/internal transactions offline, check address metadata, reject unavailable inputs, and verify fresh change selection. The existing auth, session, binding, balance/history, QR, expiry, tracking and localization tests also pass. A live repeat payment with the new scan is not yet verified; the previous v0.5.1 live acceptance does not prove confirmation or that the missing UTXOs are actually on change addresses.
 
 ## Security and next steps
 

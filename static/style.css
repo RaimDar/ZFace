@@ -25,3 +25,5 @@
 .language-select{appearance:auto;background:#222b2e;border:1px solid #3a4749;border-radius:9px;color:var(--text);font:inherit;font-size:12px;font-weight:700;padding:8px 10px;cursor:pointer;min-width:64px}
 .language-select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(max-width:430px){.header-tools{gap:8px}.local{max-width:95px;line-height:1.2}.local i{flex-shrink:0}.language-select{min-width:58px;padding:7px}}
+
+#planSource{white-space:pre-line}

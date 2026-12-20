@@ -22,7 +22,7 @@ ZFace is an experimental access layer for its own locally running interface, not
 | Credential | Owner's downloaded .key file; digest in local SQLite |
 | Account details | Browser and extension; local binding stores a fingerprint |
 | Balance/history reads | With consent: Mainnet ChainSafe lightwalletd sees the queried transparent address, Heliax sees scan requests and found-note nullifiers; both can see IP and timing. Balance/history results are not written to disk by ZFace |
-| Testnet planning and broadcast | With consent: fixed Testnet lightwalletd sees transparent addresses, signed transaction and IP |
+| Testnet planning and broadcast | With consent: fixed Testnet lightwalletd sees the current external address, up to ten internal change addresses, signed transaction and IP; the node may correlate these addresses |
 | TXID lookup | With consent: same Testnet service sees TXID, IP, timing. Response is one node's snapshot, not locally verified consensus |
 | Saved status snapshots | Explicit opt-in only; up to 50 deduplicated encrypted results in local SQLite, with a digest of TXID and last-check time stored separately |
 | Access log | Up to 200 fixed event names and UTC timestamps; no credentials, frames, amounts or addresses |

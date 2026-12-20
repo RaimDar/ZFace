@@ -8,6 +8,7 @@ from payments import BASE58, valid_address
 TARGET='testnet.lwd.zfnd.org:443'
 SERVICE='/cash.z.wallet.sdk.rpc.CompactTxStreamer/'
 MAX_VALUE=2_100_000_000_000_000
+INTERNAL_SCAN=10
 class TestnetError(ValueError):pass
 
 def var(n):
@@ -81,19 +82,30 @@ class Lightwallet:
         # Reject missing, mixed or mainnet chain declarations.
         if (set(chains)&{'main','test'})!={'test'}:raise TestnetError('Сервер не подтвердил Testnet.')
         return checked_int(first(self.call('GetLatestBlock'),1),1,100_000_000)
-    def utxos(self,source,index,tip):
-        if not transparent_address(source) or not source.startswith('tm'):raise TestnetError('Нужен Testnet P2PKH адрес tm…')
-        m=self.call('GetAddressUtxos',fbytes(1,source));out=[];seen=set()
+    def utxos_many(self,sources,tip):
+        # The public Testnet node receives only explicitly consented addresses.
+        # Preserve the wallet-derived scope/index for each returned outpoint.
+        if not 1<=len(sources)<=INTERNAL_SCAN+1:raise TestnetError('Некорректные адреса поиска UTXO.')
+        allowed={}
+        for source in sources:
+            address=source['address'];scope=source['scope'];index=source['address_index']
+            if not transparent_address(address) or not address.startswith('tm') or scope not in ('external','internal'):raise TestnetError('Нужен Testnet P2PKH адрес tm…')
+            checked_int(index,0,INTERNAL_SCAN-1 if scope=='internal' else 2**31-1)
+            if address.encode('ascii') in allowed:raise TestnetError('Некорректные адреса поиска UTXO.')
+            allowed[address.encode('ascii')]=source
+        m=self.call('GetAddressUtxos',b''.join(fbytes(1,a) for a in allowed));out=[];seen=set()
         for raw in m.get(1,[]):
             if not isinstance(raw,bytes):raise TestnetError('Некорректный UTXO.')
             u=fields(raw);tx=first(u,1);i=checked_int(first(u,2,0),0,2**32-1);value=checked_int(first(u,4),0,MAX_VALUE);h=checked_int(first(u,5),1,tip);address=first(u,6)
-            if not isinstance(tx,bytes) or len(tx)!=32 or address!=source.encode('ascii'):raise TestnetError('UTXO другого адреса.')
+            if not isinstance(tx,bytes) or len(tx)!=32 or not isinstance(address,bytes) or address not in allowed:raise TestnetError('UTXO другого адреса.')
             txid=tx[::-1].hex();k=(txid,i)
             if k in seen:raise TestnetError('Повторный UTXO.')
             seen.add(k)
-            if value:out.append({'txid':txid,'index':i,'value':value,'height':h,'address':source,'scope':'external','address_index':index})
+            if value:out.append({**allowed[address],'txid':txid,'index':i,'value':value,'height':h})
         if len(out)>100 or sum(x['value'] for x in out)>MAX_VALUE:raise TestnetError('Слишком много UTXO для тестовой версии.')
         return out
+    def utxos(self,source,index,tip):
+        return self.utxos_many([{'address':source,'scope':'external','address_index':index}],tip)
     def unused(self,address,tip):
         if not transparent_address(address):raise TestnetError('Некорректный адрес сдачи.')
         start=fnum(1,1);end=fnum(1,tip);request=fbytes(1,address)+fbytes(2,fbytes(1,start)+fbytes(2,end))
@@ -105,10 +117,13 @@ class Lightwallet:
         finally:stream.cancel()
     def snapshot(self,source,index,candidates):
         tip=self.height()
-        utxos=self.utxos(source,index,tip)
-        if not utxos:raise TestnetError('На выбранном прозрачном адресе нет подтверждённых тестовых UTXO.')
-        for candidate in candidates:
-            if self.unused(candidate['address'],tip):
+        sources=[{'address':source,'scope':'external','address_index':index}]+[
+            {'address':c['address'],'scope':'internal','address_index':c['index']} for c in candidates]
+        utxos=self.utxos_many(sources,tip)
+        if not utxos:raise TestnetError('Нет подтверждённых Testnet UTXO на текущем и проверенных внутренних адресах.')
+        funded={u['address'] for u in utxos}
+        for candidate in sorted(candidates,key=lambda c:c['index']):
+            if candidate['address'] not in funded and self.unused(candidate['address'],tip):
                 return {'tip':tip,'utxos':utxos,'change':candidate}
         raise TestnetError('Не найден свободный внутренний адрес сдачи.')
     def transaction_status(self,txid):
@@ -212,9 +227,9 @@ class TransferFlow:
         import secrets
         if not source.startswith('tm') or not transparent_address(source) or not transparent_address(recipient) or source==recipient:raise TestnetError('Поддерживаются разные прозрачные Testnet адреса.')
         checked_int(index,0,2**31-1)
-        if not 1<=len(candidates)<=10 or len({c['address'] for c in candidates})!=len(candidates):raise TestnetError('Некорректные адреса сдачи.')
+        if not 1<=len(candidates)<=INTERNAL_SCAN or len({c['address'] for c in candidates})!=len(candidates) or len({c['index'] for c in candidates})!=len(candidates):raise TestnetError('Некорректные адреса сдачи.')
         for c in candidates:
-            checked_int(c['index'],0,2**31-1)
+            checked_int(c['index'],0,INTERNAL_SCAN-1)
             if not c['address'].startswith('tm') or not transparent_address(c['address']) or c['address'] in (source,recipient):raise TestnetError('Некорректный адрес сдачи.')
         with self.factory() as client:snapshot=client.snapshot(source,index,candidates)
         if sum(u['value'] for u in snapshot['utxos'])<amount:raise TestnetError('Недостаточно тестовых средств.')
@@ -247,10 +262,12 @@ class TransferFlow:
         with self.factory() as client:
             tip=client.height()
             seen,expiry=validate_signed(raw,r['snapshot'],r['recipient'],r['amount'],r['fee'],tip)
-            live=client.utxos(r['source'],r['index'],tip)
-            old={(x['txid'],x['index']):x['value'] for x in r['snapshot']['utxos']}
-            current={(x['txid'],x['index']):x['value'] for x in live}
-            if any(current.get(k)!=old[k] for k in seen):raise TestnetError('Один из выбранных UTXO больше недоступен.')
+            old={(x['txid'],x['index']):x for x in r['snapshot']['utxos']}
+            # Re-query every actually spent address, not only the external one.
+            sources={old[k]['address']:{f:old[k][f] for f in ('address','scope','address_index')} for k in seen}
+            live=client.utxos_many(list(sources.values()),tip)
+            current={(x['txid'],x['index']):x for x in live}
+            if any(k not in current or any(current[k][f]!=old[k][f] for f in ('value','address','scope','address_index')) for k in seen):raise TestnetError('Один из выбранных UTXO больше недоступен.')
             if not client.unused(r['snapshot']['change']['address'],tip):raise TestnetError('Адрес сдачи уже использован; нужен новый план.')
             if not still_authorized(r):raise TestnetError('Сессия или привязка завершена.')
             client.send(raw)

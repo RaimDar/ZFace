@@ -30,7 +30,7 @@ The extension handles all wallet keys and the signature approval. ZFace's own se
 ## Troubleshooting
 
 - **Page failed to load** during signature approval: check that offscreen.html exists and was built with its correct script/assets. Keep the known working build if available.
-- **No confirmed transparent UTXO:** the displayed source address needs confirmed transparent tZEC. Shielded balance is not spendable through this MVP.
+- **No confirmed transparent UTXO:** v0.6.2 scans the displayed source and internal change indices 0–9 of the selected Testnet account. A different recipient will not fund the source. Check the previous TXID and that the original paying account has confirmed transparent funds. Other external addresses, more distant internal indices, shielded balances and unconfirmed change are outside this MVP. If all ten change indices have been used, a new account or future extended scan is required.
 - **Expired or uncertain transaction:** do not automatically retry. Check the TXID with ZFace's tracker; a fresh plan may be needed after verifying the previous transaction's state.
 - **Node accepted:** the broadcast was acknowledged; block inclusion requires a status check.
 

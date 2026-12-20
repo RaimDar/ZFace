@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from app import create_app
 from test_app import TestClock, TestEngine, login_client, fixture_address
-from testnet import TransferFlow, TestnetError, validate_signed
+from testnet import TransferFlow, TestnetError, Lightwallet, validate_signed, fbytes, fnum, fields
 
 FIX=json.loads((Path(__file__).parent/'fixtures/testnet_offline.json').read_text())
 SNAP=FIX['snapshot']; RAW=base64.b64decode(FIX['raw'])
@@ -21,7 +21,9 @@ class FakeNode:
         assert source==SOURCE and index==0 and SNAP['change'] in candidates
         return SNAP
     def height(self):return SNAP['tip']
-    def utxos(self,*_):return self.live
+    def utxos_many(self,sources,tip):
+        self.rechecked=sources
+        return self.live
     def unused(self,*_):return True
     def send(self,raw):self.broadcasts.append(raw);return True
 
@@ -69,6 +71,67 @@ class TestWire(unittest.TestCase):
         node.live=[]
         with self.assertRaises(TestnetError):flow.broadcast(plan,'o',FIX['raw'],lambda _:True)
         self.assertFalse(node.broadcasts)
+
+# Both fixtures were signed and proved offline by the exact official zcore
+# WASM with a deliberately synthetic seed and fictional, nonexistent prevouts.
+INTERNAL=json.loads((Path(__file__).parent/'fixtures/testnet_internal_offline.json').read_text())
+MIXED=json.loads((Path(__file__).parent/'fixtures/testnet_mixed_offline.json').read_text())
+
+class MockLightwallet(Lightwallet):
+    def __init__(self,fixture):
+        self.fixture=fixture;self.live=fixture['snapshot']['utxos'];self.queried=[];self.history=[];self.broadcasts=[]
+    def __enter__(self):return self
+    def __exit__(self,*_):pass
+    def height(self):return self.fixture['snapshot']['tip']
+    def call(self,method,request=b''):
+        assert method=='GetAddressUtxos'
+        self.queried.append([x.decode('ascii') for x in fields(request)[1]])
+        return {1:[fbytes(1,bytes.fromhex(u['txid'])[::-1])+fnum(2,u['index'])+fnum(4,u['value'])+fnum(5,u['height'])+fbytes(6,u['address']) for u in self.live]}
+    def unused(self,address,tip):
+        self.history.append(address)
+        return address==self.fixture['snapshot']['change']['address']
+    def send(self,raw):self.broadcasts.append(raw);return True
+
+class TestChangeScan(unittest.TestCase):
+    def prepare(self,f):
+        node=MockLightwallet(f);flow=TransferFlow(lambda:node,TestClock())
+        plan=flow.prepare('owner','a'*64,f['source'],f['external_index'],f['candidates'],f['recipient'],f['amount'])
+        return node,flow,plan
+    def test_internal_only_and_mixed_inputs(self):
+        for f in (INTERNAL,MIXED):
+            with self.subTest(f=f['txid']):
+                node,flow,plan=self.prepare(f);snap=plan['snapshot'];pid=plan['plan_id']
+                self.assertEqual(node.queried,[[f['source']]+[c['address'] for c in f['candidates']]])
+                self.assertEqual(snap,f['snapshot'])
+                self.assertEqual(node.history,[snap['change']['address']])
+                flow.start(pid,'owner',f['recipient'],f['amount'],f['fee']);flow.confirm(pid,'owner');flow.signing(pid,'owner')
+                self.assertTrue(flow.broadcast(pid,'owner',f['raw'],lambda _:True)['submitted'])
+                self.assertEqual(set(node.queried[-1]),{u['address'] for u in snap['utxos']})
+                self.assertEqual(node.broadcasts,[base64.b64decode(f['raw'])])
+    def test_missing_internal_input_blocks_broadcast(self):
+        f=MIXED;node,flow,plan=self.prepare(f);pid=plan['plan_id']
+        flow.start(pid,'owner',f['recipient'],f['amount'],f['fee']);flow.confirm(pid,'owner');flow.signing(pid,'owner')
+        node.live=[u for u in node.live if u['scope']=='external']
+        with self.assertRaisesRegex(TestnetError,'UTXO'):flow.broadcast(pid,'owner',f['raw'],lambda _:True)
+        self.assertFalse(node.broadcasts)
+    def test_reject_unexpected_duplicate_or_unconfirmed_node_inputs(self):
+        f=INTERNAL;node=MockLightwallet(f);u=node.live[0]
+        for live in ([{**u,'address':f['recipient']}],[u,u],[{**u,'height':0}],[{**u,'height':f['snapshot']['tip']+1}]):
+            with self.subTest(live=live):
+                node.live=live
+                with self.assertRaises(TestnetError):node.snapshot(f['source'],f['external_index'],f['candidates'])
+    def test_no_funds_and_no_change(self):
+        f=INTERNAL;node=MockLightwallet(f)
+        node.live=[]
+        with self.assertRaisesRegex(TestnetError,'Нет подтверждённых'):node.snapshot(f['source'],f['external_index'],f['candidates'])
+        node.live=f['snapshot']['utxos'];node.unused=lambda *_:False
+        with self.assertRaisesRegex(TestnetError,'сдачи'):node.snapshot(f['source'],f['external_index'],f['candidates'])
+    def test_duplicate_or_out_of_window_indices_rejected_before_lookup(self):
+        f=INTERNAL;node=MockLightwallet(f);flow=TransferFlow(lambda:node,TestClock())
+        a,b=f['candidates'][:2]
+        for candidates in ([a,{**b,'index':a['index']}],[{**a,'index':10}],[{**a,'address':f['recipient']}]):
+            with self.assertRaises(TestnetError):flow.prepare('owner','a'*64,f['source'],f['external_index'],candidates,f['recipient'],f['amount'])
+        self.assertFalse(node.queried)
 
 class TestAPI(unittest.TestCase):
     def test_testnet_isolation_and_biometric_gate(self):

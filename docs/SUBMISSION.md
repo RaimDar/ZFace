@@ -2,7 +2,7 @@
 
 ## 1. Freeze and verify the MVP
 - [ ] Back up the user's existing private ZFace files away from the source archive.
-- [ ] Install v0.6.1 over the existing code without replacing runtime data or the tested extension.
+- [ ] Install v0.6.2 over the existing code without replacing runtime data or the tested extension.
 - [ ] Log in with the existing .key and face; log out and check that sensitive UI is hidden.
 - [ ] Check the previously accepted Testnet TXID. Record the result, including whether it is still pending, not found, or confirmed. A network error is not proof of a failed broadcast.
 - [ ] Opt into local status history, restart, log in, and verify the saved snapshot. Clear it if desired.

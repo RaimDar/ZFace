@@ -25,7 +25,7 @@
       stream=null;$('paymentVideo').srcObject=null;$('paymentCamera').hidden=true;
     }
     function clearDraft(){draft=null;proved=null;$('paymentResult').hidden=true;$('sendActions').hidden=true;$('signedDetails').hidden=true;for(const id of ['draftAddress','draftAmount','draftUri','testnetTxid'])$(id).textContent='';}
-    function clearPlan(){plan=null;core=null;$('planDetails').hidden=true;for(const id of ['planSource','planRecipient','planAmount','planFee','planChange','planChangeAddress'])$(id).textContent='';}
+    function clearPlan(){plan=null;core=null;$('planDetails').hidden=true;for(const id of ['planSource','planInputBalance','planRecipient','planAmount','planFee','planChange','planChangeAddress'])$(id).textContent='';}
     function reset({fields=true}={}){
       epoch++;stop();key=challenge=null;busy=false;clearDraft();clearPlan();$('paymentKey').value='';$('testnetConsent').checked=false;
       if(fields){$('paymentRecipient').value='';$('paymentAmount').value='';$('paymentMode').value='draft';$('livePayment').hidden=true;}
@@ -120,18 +120,19 @@
         await walletGuard(a,t);
         const source=await p.transparentAddresses({account:a.id,scope:'external',from:transparentIndex,count:1});
         if(!Array.isArray(source)||source.length!==1||source[0]!==a.transparent)throw Error('Адрес не соответствует аккаунту.');
-        const addresses=await p.transparentAddresses({account:a.id,scope:'internal',from:0,count:5});
-        if(!Array.isArray(addresses)||addresses.length!==5)throw Error('Не удалось получить адреса сдачи.');
+        const addresses=await p.transparentAddresses({account:a.id,scope:'internal',from:0,count:kit.INTERNAL_SCAN});
+        if(!Array.isArray(addresses)||addresses.length!==kit.INTERNAL_SCAN)throw Error('Не удалось получить адреса сдачи.');
         await walletGuard(a,t);if(!$('testnetConsent').checked)throw Error('Нет согласия.');
         say('Чтение тестовых UTXO…');
         const candidates=addresses.map((address,index)=>({address,index})).filter(x=>x.address!==recipient&&x.address!==a.transparent);
         const result=await api('/api/testnet/prepare',{fingerprint:a.fingerprint,source:a.transparent,external_index:transparentIndex,candidates,recipient,amount,consent:true});
         await walletGuard(a,t);
         if(!valid(t))return;
+        const verified=kit.validateSnapshot(result.snapshot,a.transparent,transparentIndex,candidates,recipient);
         const built=kit.planSend(core,result.snapshot,recipient,value);
         if(typeof result.plan_id!=='string')throw Error('Не получен план.');
         plan={...built,id:result.plan_id,account:a};
-        for(const [id,text] of Object.entries({planSource:a.transparent,planRecipient:recipient,planAmount:kit.fmt(built.amount),planFee:kit.fmt(built.fee),planChange:kit.fmt(built.change),planChangeAddress:built.changeAddress}))$(id).textContent=text;
+        for(const [id,text] of Object.entries({planSource:verified.addresses.join('\n'),planInputBalance:kit.fmt(verified.balance),planRecipient:recipient,planAmount:kit.fmt(built.amount),planFee:kit.fmt(built.fee),planChange:kit.fmt(built.change),planChangeAddress:built.changeAddress}))$(id).textContent=text;
         $('planDetails').hidden=false;say('План рассчитан. Загрузите .key и пройдите проверку лица.','ok');
       }catch(e){if(valid(t)){clearPlan();say(e.message,'error');}}
       finally{if(valid(t)){busy=false;controls();}}

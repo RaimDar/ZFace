@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.2 — Reuse transparent Testnet change
+
+- Scan the current external address and first ten internal change addresses of the connected Testnet account with explicit consent.
+- Retain and verify derivation scope/index for each UTXO; select fresh change, show available confirmed balance and recheck the actual spent sources before broadcast.
+- Mainnet remains read-only; the separate key/face, Keychain signing and broadcast approvals are unchanged.
+- Validation: 33 Python and 28 JavaScript tests passed, including official WASM internal-only and mixed-input offline signing/proving. Live repeat-payment verification remains outstanding.
+
 ## v0.6.1 — English / Russian interface
 
 - Add an EN/RU language selector on every screen, with English as the default and a saved browser-local preference.
