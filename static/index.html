@@ -1,0 +1,80 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZFace — private access</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/balance.js"></script><script defer src="/static/zillions.js"></script><script defer src="/static/testnet-send.js"></script><script defer src="/static/payment.js"></script><script defer src="/static/tracking.js"></script><script defer src="/static/app.js"></script></head><body>
+<header><a class="brand" href="/" aria-label="ZFace"><span class="logo">Z</span><span>ZFace</span></a><span class="local"><i></i> Локальное приложение</span></header>
+<main><section class="intro"><p class="eyebrow">PRIVATE ACCESS</p><h1>Твоё лицо.<br>Твой ключ.</h1><p class="lead">Два условия для доступа к локальной панели Zcash.</p><div class="factors"><div><span class="factor-icon">⌗</span><b>Биометрия</b><small>Повторный скан лица</small></div><span class="plus">+</span><div><span class="factor-icon">⚿</span><b>Файл .key</b><small>Ключ у владельца</small></div></div><p class="privacy">Кадры обрабатываются только на этом компьютере. Фотографии не сохраняются. Биометрический шаблон шифруется.</p></section>
+<section class="panel" id="auth"><div class="tabbar"><button id="regTab" class="selected">Регистрация</button><button id="loginTab">Вход</button></div><h2 id="heading">Создать ключ</h2><p id="hint" class="muted">Сделайте три снимка своего лица с небольшим изменением ракурса.</p>
+<div class="camera"><video id="video" autoplay playsinline muted></video><div id="cameraPlaceholder"><span class="camera-symbol">⌗</span><p>Камера выключена</p></div><div class="target" aria-hidden="true"></div><span class="camera-tag" id="cameraStatus">OFF</span></div>
+<div class="scan-row"><button id="cameraBtn" class="secondary">Включить камеру</button><button id="capture" class="secondary" disabled>Сделать снимок</button><span id="count">0 / 3</span></div><canvas id="canvas" hidden></canvas>
+<div id="regFields"><label class="consent"><input id="consent" type="checkbox"> Я согласен на локальную обработку моего лица для этой регистрации.</label><button class="primary" id="register" disabled>Создать и скачать .key</button></div>
+<div id="keyReady" hidden><p class="ready">Ключ создан. Сохраните файл в надёжном месте.</p><button id="download" class="secondary wide">Скачать ключ ещё раз</button><button id="goLogin" class="primary">Перейти ко входу</button></div>
+<div id="loginFields" hidden><label for="keyFile" class="label">Файл доступа .key</label><input type="file" id="keyFile" accept=".key,application/json"><button class="primary" id="login" disabled>Начать проверку лица</button></div>
+<p id="status" role="status" aria-live="polite" class="status"></p><p class="warning">Экспериментальная проверка движений лица. Не гарантирует защиту от видео и подмены камеры.</p></section>
+<section class="panel dashboard" id="dashboard" hidden><div class="dashhead"><div><span class="success">● Авторизован</span><h2>Твой Zcash</h2></div><button id="logout" class="secondary">Выйти</button></div><p class="muted">Автоблокировка через 5 минут без действий; максимум 10 минут с момента входа. <span id="sessionRemaining"></span></p>
+<div class="connection-card" id="zillionsPanel">
+  <div class="connection-head"><div class="wallet-mark" aria-hidden="true">Z</div><div><h3>Zillions Keychain</h3><p class="sub" id="providerVersion">Поиск расширения…</p></div><span class="connection-state" id="zillionsState">Не подключено</span></div>
+  <p class="muted connection-desc" id="zillionsHint">Подключите кошелёк, чтобы получить разрешённые сведения об аккаунте.</p>
+  <div id="zillionsAccount" hidden>
+    <div class="account-name"><small>Выбранный аккаунт</small><strong id="zillionsAlias"></strong><small id="zillionsNetwork"></small></div>
+    <div class="address-group"><span>Экранированный адрес</span><code id="zillionsShielded"></code></div>
+    <div class="address-group" id="transparentGroup"><span>Прозрачный адрес</span><code id="zillionsTransparent"></code></div>
+    <div class="wallet-unavailable" id="balanceSection" hidden>
+      <span>Подтверждённые средства · Mainnet</span>
+      <strong id="shieldedBalance">Экранированные: —</strong>
+      <strong id="transparentBalance">Открытый адрес: —</strong>
+      <small id="balanceProgress">Расчёт ещё не запущен.</small>
+      <label class="consent"><input type="checkbox" id="balanceConsent"> Разрешаю запросы к индексатору Heliax и lightwalletd ChainSafe. Они могут связать с моим IP адрес кошелька и нуллификаторы найденных нот.</label>
+      <div class="connection-actions"><button class="secondary" id="scanBalance" disabled>Синхронизировать баланс</button><button class="secondary" id="cancelBalance" hidden>Отмена</button></div>
+      <label class="consent"><input type="checkbox" id="includeHistory" checked> Включить историю экранированных операций</label>
+      <small>Только чтение. Не учитываются неподтверждённые операции и другие прозрачные адреса. Расчёт зависит от актуальности индексатора и высоты создания аккаунта. Ноты не записываются на диск.</small>
+    </div>
+    <details id="historySection" class="wallet-detail" hidden><summary>История экранированных операций</summary>
+      <p class="muted" id="historyNote">Синхронизируйте баланс с включённой историей.</p>
+      <div id="historyRows" class="history-rows"></div><small class="muted">Изменение экранированных средств: поступления минус потраченные ноты (включая сдачу и комиссии). Это не полная история всех адресов и не точная сумма перевода получателю.</small>
+    </details>
+    <details id="receiveSection" class="wallet-detail" hidden><summary>Получить ZEC</summary>
+      <p class="muted">QR для текущего экранированного адреса. Для обычной камеры начните с режима «Только адрес».</p>
+      <label class="label" for="receiveFormat">Формат QR</label><select class="field" id="receiveFormat"><option value="address" selected>Только адрес (текст)</option><option value="payment">Платёжный запрос Zcash</option></select>
+      <div id="receiveAmountGroup" hidden><label class="label" for="receiveAmount">Сумма ZEC (необязательно)</label><input class="field" id="receiveAmount" inputmode="decimal" placeholder="0.01" maxlength="20"></div>
+      <div class="connection-actions"><button class="secondary" id="makeQR">Создать QR</button><button class="secondary" id="copyReceiveAddress">Копировать адрес</button></div>
+      <div id="receiveResult" class="qr-result" hidden><img id="receiveQR" alt="QR-код Zcash"><small class="muted">Содержимое QR</small><code id="receiveUri"></code><div class="connection-actions"><button class="secondary" id="copyReceiveUri">Копировать содержимое</button><a class="secondary qr-download" id="downloadReceiveQR" download="ZFace-receive.png">Скачать PNG</a></div></div>
+      <p class="status" id="receiveStatus" role="status"></p>
+    </details>
+  </div>
+  <p class="status" id="zillionsStatus" role="status" aria-live="polite"></p>
+  <button class="primary" id="connectZillions">Подключить Zillions</button>
+  <button class="primary" id="bindZillions" hidden>Привязать этот аккаунт</button>
+  <div class="connection-actions"><button class="secondary" id="refreshZillions" hidden>Обновить</button><button class="secondary" id="disconnectZillions" hidden>Отключить сайт</button><button class="secondary" id="unbindZillions" hidden>Снять привязку</button></div>
+  <p class="warning">ZFace не запрашивает seed-фразу или ключи траты/просмотра. Подпись доступна только в отдельном режиме Testnet после повторной проверки. Доступ к самому кошельку остаётся под управлением Zillions.</p>
+</div>
+<details id="paymentSection" class="wallet-detail"><summary>Перевод · Testnet</summary>
+  <p class="muted">Только тестовая сеть. Реальная отправка поддерживает прозрачные адреса tm… / t2… и отдельную тестовую сборку Zillions. Mainnet запрещён. Для экранированного адреса пока доступен черновик.</p>
+  <label class="label" for="paymentMode">Режим</label><select class="field" id="paymentMode"><option value="draft">Только платёжный запрос</option><option value="send">Реальная отправка tZEC</option></select>
+  <label for="paymentRecipient" class="label">Адрес получателя Testnet</label><input class="field" id="paymentRecipient" maxlength="512" placeholder="utest1… / ztestsapling1… / tm…">
+  <label for="paymentAmount" class="label">Сумма тестовых ZEC</label><input class="field" id="paymentAmount" maxlength="20" inputmode="decimal" placeholder="0.01">
+  <div id="livePayment" hidden><label class="consent"><input type="checkbox" id="testnetConsent"> Разрешаю запросы прозрачных Testnet-адресов к testnet.lwd.zfnd.org.</label>
+  <div class="connection-actions"><button class="secondary" id="preparePlan">Рассчитать план и комиссию</button></div><div class="draft-result" id="planDetails" hidden><strong>План Testnet</strong><small>Откуда</small><code id="planSource"></code><small>Получатель</small><code id="planRecipient"></code><small>Сумма</small><strong id="planAmount"></strong><small>Комиссия</small><strong id="planFee"></strong><small>Сдача</small><strong id="planChange"></strong><small>Адрес сдачи</small><code id="planChangeAddress"></code><small>Убедитесь, что это тестовый аккаунт. Подпись запрашивается отдельно после проверки лица.</small></div></div>
+  <label for="paymentKey" class="label">Повторно выберите .key</label><input type="file" id="paymentKey" accept=".key,application/json">
+  <div class="camera payment-camera" id="paymentCamera" hidden><video id="paymentVideo" autoplay playsinline muted></video><div class="target" aria-hidden="true"></div></div><canvas id="paymentCanvas" hidden></canvas>
+  <div class="connection-actions"><button class="secondary" id="paymentCameraBtn">Включить камеру</button><button class="secondary" id="paymentCapture" disabled>Проверить положение</button></div>
+  <button class="primary" id="paymentStart" disabled>Подтвердить черновик</button><button class="secondary wide" id="paymentCancel" hidden>Отмена</button>
+  <p class="status" role="status" id="paymentStatus"></p>
+  <div id="paymentResult" class="draft-result" hidden><strong>Testnet · черновик подготовлен</strong><small>Получатель</small><code id="draftAddress"></code><small>Сумма</small><strong id="draftAmount"></strong><small>Платёжный запрос</small><code id="draftUri"></code><div class="connection-actions"><button class="secondary" id="copyDraftAddress">Адрес</button><button class="secondary" id="copyDraftUri">Запрос</button></div><p class="muted" id="draftNote">В тестовом приложении Zillions проверьте сеть, получателя, сумму и комиссию перед подтверждением. Монеты не отправлены.</p>
+  <div id="sendActions" hidden><button class="primary" id="signTestnet">Подтвердить и подписать в Zillions</button><div id="signedDetails" hidden><small>TXID (ещё не отправлен)</small><code id="testnetTxid"></code><button class="primary" id="broadcastTestnet">Отправить в Testnet</button></div></div></div>
+</details>
+<details id="trackingSection" class="wallet-detail"><summary>Статус транзакции · Testnet</summary>
+  <label for="trackTxid" class="label">TXID</label><input class="field txid-field" id="trackTxid" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="64" placeholder="64 символа">
+  <label class="consent"><input id="trackConsent" type="checkbox"> Разрешаю запрос TXID к testnet.lwd.zfnd.org.</label>
+  <label class="consent"><input id="trackSave" type="checkbox"> Сохранить результат в зашифрованной локальной истории.</label>
+  <div class="connection-actions"><button class="primary track-button" id="checkTrack" disabled>Проверить подтверждения</button></div>
+  <p class="status" id="trackMessage" role="status" aria-live="polite"></p>
+  <div class="draft-result tracking-result" id="trackResult" hidden>
+    <div class="track-status-head"><strong id="trackState"></strong><span class="connection-state" id="trackNetwork">TESTNET</span></div><code id="trackResultId"></code>
+    <div class="track-metrics"><div><small>Подтверждений</small><strong id="trackConfirmations">—</strong></div><div><small>Блок транзакции</small><strong id="trackBlock">—</strong></div></div>
+    <small id="trackTip"></small><small id="trackTime"></small>
+    <div class="connection-actions"><button id="copyTrack" class="secondary">Копировать TXID</button></div>
+  </div>
+  <div class="transaction-head track-history-head"><h3>Локальная история</h3><button class="secondary" id="clearTrackHistory">Очистить</button></div>
+  <div class="tracking-rows" id="trackHistory"></div><small class="muted">До 50 сохранённых проверок. Значения показаны на момент последнего запроса; новое подтверждение нужно проверить повторно. Не найдено ≠ не отправлено.</small>
+</details>
+<details id="auditSection" class="wallet-detail"><summary>Журнал авторизаций</summary><div class="connection-actions"><button class="secondary" id="refreshAudit">Обновить</button></div><div id="auditRows" class="history-rows"></div><small class="muted">До 200 локальных событий. Без фото, ключей, адресов и сумм.</small></details>
+<details id="testnetSection" class="testnet-section"><summary>Тестовый режим Zcash</summary><p class="muted">Отдельный демонстрационный раздел для локального zcashd Testnet.</p><div class="wallet"><span id="mode" class="mode">Загрузка</span><small>Всего получено (не баланс)</small><div class="amount"><span id="amount">—</span> <span>ZEC</span></div><p id="network" class="muted"></p></div><div class="transaction-head"><h3>Входящие записи</h3><button id="refresh" class="secondary">Обновить</button></div><p id="address" class="address"></p><div id="transactions"></div><p id="walletStatus" role="status" class="status"></p></details></section></main>
+<footer><span>ZFace · MVP 0.6</span><span>Identity, Access &amp; Communication</span></footer></body></html>

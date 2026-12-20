@@ -1,0 +1,6 @@
+{
+  "port": 18232,
+  "rpcuser": "YOUR_LOCAL_RPC_USER",
+  "rpcpassword": "YOUR_LOCAL_RPC_PASSWORD",
+  "address": "ztestsapling_REPLACE_WITH_WATCH_ONLY_ADDRESS"
+}

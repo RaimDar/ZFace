@@ -1,0 +1,26 @@
+{
+  "snapshot": {
+    "tip": 4800000,
+    "utxos": [
+      {
+        "txid": "0101010101010101010101010101010101010101010101010101010101010101",
+        "index": 0,
+        "value": 1000000,
+        "address": "tmV8JKSFcfUu4au45xs9PX61b24pynMNpor",
+        "height": 4799990,
+        "scope": "external",
+        "address_index": 1
+      }
+    ],
+    "change": {
+      "index": 0,
+      "address": "tmXCAtVE8KvQV1LhkN2MtayNezmpDscTg49"
+    }
+  },
+  "recipient": "tmDy5xZ7MMDeYxs9Mqy34wWQbyHoJrfMcGa",
+  "amount": 500000,
+  "fee": 10000,
+  "raw": "BQAAgAonpyaSMOFCAAAAAHk+SQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAakcwRAIgH4KhVNXDVxn292b4qxIuMNdg2eXcM4mNPO4FBYLiEZcCIE91GblITtOUooMwmywQMq+ZqpxCFnV9/X0eHjr705HxASEDY9pDeRZwfu4nWg6WIQww0X/w7hcrBhyi1eJiNFWBFwv/////AiChBwAAAAAAGXapFC6p6PpXO/5yyuMu+FEcLWAKelkmiKwQegcAAAAAABl2qRTrnZI3J2XpuZBCR+qo1Jiyay5lAYisAAAA",
+  "txid": "acd6614f651cdc13f5d4a7940954bf5a1debfb298bcf92ee0c0f8cff527257bb",
+  "expiry": 4800121
+}
